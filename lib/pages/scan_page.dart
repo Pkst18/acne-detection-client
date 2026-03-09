@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'dart:io' show File;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import '../services/api_service.dart';
+import '../widgets/app_header.dart';
+import '../widgets/gradient_button.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -82,75 +84,75 @@ class _ScanPageState extends State<ScanPage> {
       backgroundColor: Colors.white,
       body: SafeArea(
         child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 50),
-              const Text(
-                'ACNE+',
-                style: TextStyle(
-                  fontSize: 42,
-                  fontWeight: FontWeight.bold,
-                  color: Color.fromARGB(255, 118, 210, 253),
-                  letterSpacing: 3,
-                ),
-              ),
-              const SizedBox(height: 50),
-              InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: _pickImage,
-                child: Container(
-                  width: 240,
-                  height: 240,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(16),
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppHeader(
+                    title: 'ACNE+',
+                    subtitle: 'Skin Analysis Tool',
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: preview,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 40),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 50),
-                child: Divider(
-                  color: Colors.grey[300],
-                  thickness: 1,
-                ),
-              ),
-              const SizedBox(height: 28),
-              if (_isLoading) const CircularProgressIndicator(),
-              const SizedBox(height: 16),
-              (_imageFile == null && _imageBytes == null)
-                  ? const Text(
-                      'Please attach photo for analyzation.',
-                      style: TextStyle(color: Colors.grey, fontSize: 16),
-                    )
-                  : Column(
-                      children: [
-                        const Text(
-                          'Acne Care Example:',
-                          style: TextStyle(
-                            color: Colors.lightBlue,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+                  const SizedBox(height: 40),
+                  Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(maxWidth: 400),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0xFFE0F7FA),
+                          Color(0xFFF0F4FF),
+                        ],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0xFF4ECDC4).withOpacity(0.08),
+                          blurRadius: 30,
+                          offset: const Offset(0, 12),
                         ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          '• Wash your face gently\n'
-                          '• Apply acne medication\n'
-                          '• Avoid touching your face\n'
-                          '• Eat a healthy diet',
-                          style: TextStyle(color: Colors.grey, fontSize: 15),
-                          textAlign: TextAlign.center,
-                        ),
-                        const SizedBox(height: 8),
                       ],
                     ),
-            ],
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: AspectRatio(
+                            aspectRatio: 1,
+                            child: preview,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          _isLoading ? 'Analyzing...' : 'Select a photo to scan',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey[700],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        GradientButton(
+                          onPressed: _isLoading ? () {} : _pickImage,
+                          label: _isLoading ? 'Analyzing...' : 'Choose Photo',
+                          icon: _isLoading ? Icons.hourglass_empty : Icons.photo_library,
+                          gradientColors: [
+                            Colors.blue[400]!,
+                            Colors.blue[600]!,
+                          ],
+                          disabled: _isLoading,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 60),
+                ],
+              ),
+            ),
           ),
         ),
       ),

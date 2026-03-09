@@ -5,6 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
+import 'constants/app_theme.dart';
+import 'widgets/app_header.dart';
+import 'widgets/image_picker_card.dart';
+import 'widgets/loading_indicator.dart';
+import 'widgets/error_banner.dart';
+import 'widgets/detection_results.dart';
 
 void main() {
   runApp(const AcneApp());
@@ -18,11 +24,7 @@ class AcneApp extends StatelessWidget {
     return MaterialApp(
       title: 'ACNE+',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: const Color.fromARGB(255, 115, 187, 228),
-        fontFamily: 'Roboto',
-      ),
+      theme: AppTheme.lightTheme,
       home: const AcneHomePage(),
     );
   }
@@ -159,205 +161,59 @@ class _AcneHomePageState extends State<AcneHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
-      backgroundColor: const Color(0xFFF7FAFF),
+      backgroundColor: const Color(0xFFF0F4FF),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.only(bottom: 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const SizedBox(height: 24),
-
-              // Title
-              Text(
-                'ACNE+',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 2,
-                  foreground: Paint()
-                    ..shader = const LinearGradient(
-                      colors: [
-                        Color.fromARGB(255, 118, 184, 223),
-                        Color.fromARGB(255, 94, 190, 243),
-                      ],
-                    ).createShader(const Rect.fromLTWH(0, 0, 200, 70)),
-                ),
+              // Header
+              AppHeader(
+                title: 'ACNE+',
+                subtitle: 'Acne Detection & Analysis',
               ),
-              const SizedBox(height: 16),
 
-              // Card รูป + ปุ่มเลือก
+              // Image Picker Card
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Column(
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            Color(0xFFE3F4FF),
-                            Color(0xFFF4F8FF),
-                          ],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 20,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(20),
-                            child: AspectRatio(
-                              aspectRatio: 1,
-                              child: _imageBytes != null
-                                  ? Image.memory(
-                                      _imageBytes!,
-                                      fit: BoxFit.cover,
-                                    )
-                                  : Container(
-                                      color: Colors.white,
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: const [
-                                          Icon(
-                                            Icons.image_outlined,
-                                            size: 48,
-                                            color: Colors.grey,
-                                          ),
-                                          SizedBox(height: 8),
-                                          Text(
-                                            'No image selected',
-                                            style:
-                                                TextStyle(color: Colors.grey),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            'Please attach photo for analyzation.',
-                            style: TextStyle(
-                              color: Colors.grey.shade700,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () =>
-                                      _pickImage(ImageSource.camera),
-                                  icon:
-                                      const Icon(Icons.photo_camera_outlined),
-                                  label: const Text('Camera'),
-                                  style: OutlinedButton.styleFrom(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: OutlinedButton.icon(
-                                  onPressed: () =>
-                                      _pickImage(ImageSource.gallery),
-                                  icon: const Icon(
-                                      Icons.photo_library_outlined),
-                                  label: const Text('Gallery'),
-                                  style: OutlinedButton.styleFrom(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                    ImagePickerCard(
+                      imageBytes: _imageBytes,
+                      onCameraPressed: () => _pickImage(ImageSource.camera),
+                      onGalleryPressed: () => _pickImage(ImageSource.gallery),
+                      isLoading: _isLoading,
                     ),
                     const SizedBox(height: 16),
-
-                    // Loading indicator แทนปุ่ม Analyze
-                    if (_isLoading)
-                      Column(
-                        children: [
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const SizedBox(
-                                height: 18,
-                                width: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Analyzing image...',
-                                style: TextStyle(
-                                  color: Colors.grey.shade700,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
+                    if (_isLoading) const LoadingIndicator(),
                     const SizedBox(height: 8),
                   ],
                 ),
               ),
 
-              // Error message
+              // Error Message
               if (_errorMessage != null)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: Row(
-                    children: [
-                      Icon(Icons.error_outline, color: colorScheme.error),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _errorMessage!,
-                          style: TextStyle(
-                            color: colorScheme.error,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: ErrorBanner(message: _errorMessage!),
                 ),
 
               const SizedBox(height: 12),
 
-              // Results (เลื่อนทั้งหน้าได้ ไม่ใช้ Expanded)
+              // Detection Results
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
+                duration: const Duration(milliseconds: 300),
                 child: !_hasAnalyzed
                     ? Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Text(
-                          'Please select an image to see results.',
+                          'Select an image to scan and analyze',
                           style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 14,
+                            color: Colors.grey[600],
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       )
@@ -365,126 +221,22 @@ class _AcneHomePageState extends State<AcneHomePage> {
                         key: const ValueKey('resultCard'),
                         width: double.infinity,
                         margin: const EdgeInsets.only(
-                            left: 24, right: 24, bottom: 16),
-                        padding: const EdgeInsets.all(16),
+                            left: 20, right: 20, bottom: 16),
+                        padding: const EdgeInsets.all(20),
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(28),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.04),
-                              blurRadius: 16,
-                              offset: const Offset(0, 8),
+                              color: Colors.black.withOpacity(0.06),
+                              blurRadius: 24,
+                              offset: const Offset(0, 10),
                             ),
                           ],
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Detected Acne Types',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-
-                            // ถ้าไม่เจอสิวเลย
-                            if (_detectedTypes.isEmpty)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Chip(
-                                    label: Text(
-                                      'No acne detected',
-                                      style: TextStyle(
-                                        color: Colors.grey.shade600,
-                                      ),
-                                    ),
-                                    backgroundColor: Colors.grey.shade100,
-                                  ),
-                                ],
-                              )
-                            else
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 8,
-                                children: _detectedTypes.map((type) {
-                                  return Chip(
-                                    label: Text(type),
-                                    backgroundColor:
-                                        colorScheme.primaryContainer,
-                                    labelStyle: TextStyle(
-                                      color:
-                                          colorScheme.onPrimaryContainer,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-
-                            const SizedBox(height: 20),
-                            const Divider(),
-                            const SizedBox(height: 20),
-                            const Text(
-                              'Advice',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            if (_adviceMap.isEmpty)
-                              Text(
-                                _detectedTypes.isEmpty
-                                    ? 'No acne detected, no advice needed.'
-                                    : 'ยังไม่มีคำแนะนำจากระบบ',
-                                style: TextStyle(
-                                  color: Colors.grey.shade600,
-                                  fontSize: 14,
-                                ),
-                              )
-                            else
-                              Column(
-                                children: _adviceMap.entries.map((entry) {
-                                  return Container(
-                                    width: double.infinity,
-                                    margin:
-                                        const EdgeInsets.only(bottom: 16),
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: Colors.grey.shade100,
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: Colors.grey.shade300,
-                                      ),
-                                    ),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          entry.key,
-                                          style: const TextStyle(
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 15,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          entry.value.toString(),
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                          ],
+                        child: DetectionResults(
+                          detectedTypes: _detectedTypes,
+                          adviceMap: _adviceMap,
                         ),
                       ),
               ),
